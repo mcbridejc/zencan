@@ -245,6 +245,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
             NmtAction::ResetComms => manager.nmt_reset_comms(cmd.node.raw()).await,
             NmtAction::Start => manager.nmt_start(cmd.node.raw()).await,
             NmtAction::Stop => manager.nmt_stop(cmd.node.raw()).await,
+            NmtAction::Preop => manager.nmt_preop(cmd.node.raw()).await,
         },
         Commands::LoadConfig(args) => {
             let config = match NodeConfig::load_from_file(&args.path) {
