@@ -537,18 +537,26 @@ impl<S: AsyncCanSender + Sync + Send> BusManager<S> {
             .await
     }
 
-    /// Send start operation command
+    /// Send enter Operational command
     ///
     /// node - The node ID to command, or 0 to broadcast to all nodes
     pub async fn nmt_start(&mut self, node: u8) {
         self.send_nmt_cmd(NmtCommandSpecifier::Start, node).await
     }
 
-    /// Send start operation command
+    /// Send enter Stopped command
     ///
     /// node - The node ID to command, or 0 to broadcast to all nodes
     pub async fn nmt_stop(&mut self, node: u8) {
         self.send_nmt_cmd(NmtCommandSpecifier::Stop, node).await
+    }
+
+    /// Send enter Pre-operational command
+    ///
+    /// node - The node ID to command, or 0 to broadcast to all nodes
+    pub async fn nmt_preop(&mut self, node: u8) {
+        self.send_nmt_cmd(NmtCommandSpecifier::EnterPreOp, node)
+            .await
     }
 
     /// Send a SYNC packet on the bus
