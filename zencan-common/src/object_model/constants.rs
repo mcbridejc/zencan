@@ -33,7 +33,7 @@ pub mod object_ids {
 /// Special values used to access standard objects
 pub mod values {
     /// Magic value used to trigger object storage by writing to object 0x1010
-    pub const SAVE_CMD: u32 = 0x73617665;
+    pub const SAVE_CMD: u32 = u32::from_le_bytes([b's', b'a', b'v', b'e']);
 
     /// Magic value used to trigger a reset to bootloader by writing to object 0x5500
     pub const BOOTLOADER_RESET_CMD: u32 = 0x544F4F42;

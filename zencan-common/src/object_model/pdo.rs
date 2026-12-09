@@ -42,7 +42,7 @@ pub struct PdoCommParameter {
     ///
     /// Note: The bit in the object itself is inverted -- it's 1 when the PDO is not valid
     pub valid: bool,
-    /// True if RTR is allowed on this PDO
+    /// True if RTR is disabled for this PDO
     pub rtr_disabled: bool,
     /// The COB-ID used to send or receive the PDO
     pub cob_id: CanId,
