@@ -280,23 +280,23 @@ pub fn restore_stored_objects_ranged(
                 if let Some(obj) = find_object(od, restore.index) {
                     if let Ok(_sub_info) = obj.sub_info(restore.sub) {
                         debug!(
-                            "Restoring 0x{:x}sub{} with {:?}",
+                            "Restoring {:#X}sub{} with {:?}",
                             restore.index, restore.sub, restore.data
                         );
                         if let Err(abort_code) = obj.write(restore.sub, restore.data) {
                             warn!(
-                                "Error restoring object 0x{:x}sub{}: {:x}",
+                                "Error restoring object {:#X}sub{}: {:#X}",
                                 restore.index, restore.sub, abort_code as u32
                             );
                         }
                     } else {
                         warn!(
-                            "Saved object 0x{:x}sub{} not found in OD",
+                            "Saved object {:#X}sub{} not found in OD",
                             restore.index, restore.sub
                         );
                     }
                 } else {
-                    warn!("Saved object 0x{:x} not found in OD", restore.index);
+                    warn!("Saved object {:#X} not found in OD", restore.index);
                 }
             }
             PersistNodeRef::Unknown(id) => warn!("Unknown persisted object read: {}", id[0]),

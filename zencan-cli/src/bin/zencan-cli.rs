@@ -4,6 +4,7 @@ use std::{
     array::TryFromSliceError,
     borrow::Cow,
     ffi::OsString,
+    fmt::{Display, UpperHex},
     marker::PhantomData,
     path::PathBuf,
     str::FromStr,
@@ -195,29 +196,58 @@ fn convert_write_value_to_bytes(data_type: SdoDataType, value: &str) -> Result<V
 /// Attempt to print a byte slice based on data type and return true if successful
 fn convert_read_bytes_to_string(
     data_type: SdoDataType,
+    as_hex: bool,
     bytes: &[u8],
 ) -> Result<String, MismatchedSizeError> {
+    fn hex_int<T: UpperHex + Display>(data: T, as_hex: bool) -> String {
+        let zpad = 2 + (size_of::<T>() * 2);
+        if as_hex {
+            format!("{data:#0zpad$X}")
+        } else {
+            format!("{data}")
+        }
+    }
+
     match data_type {
-        SdoDataType::U32 => Ok(u32::from_le_bytes(bytes.try_into()?).to_string()),
-        SdoDataType::U16 => Ok(u16::from_le_bytes(bytes.try_into()?).to_string()),
+        SdoDataType::U32 => Ok(hex_int(u32::from_le_bytes(bytes.try_into()?), as_hex)),
+        SdoDataType::U16 => Ok(hex_int(u16::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::U8 => {
-            if !bytes.is_empty() {
-                Ok(bytes[0].to_string())
+            if bytes.len() == 1 {
+                Ok(hex_int(bytes[0], as_hex))
             } else {
                 Err(MismatchedSizeError {})
             }
         }
-        SdoDataType::I32 => Ok(i32::from_le_bytes(bytes.try_into()?).to_string()),
-        SdoDataType::I16 => Ok(i16::from_le_bytes(bytes.try_into()?).to_string()),
+        SdoDataType::I32 => Ok(hex_int(i32::from_le_bytes(bytes.try_into()?), as_hex)),
+        SdoDataType::I16 => Ok(hex_int(i16::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::I8 => {
-            if !bytes.is_empty() {
-                Ok((bytes[0] as i8).to_string())
+            if bytes.len() == 1 {
+                Ok(hex_int(bytes[0].cast_signed(), as_hex))
             } else {
                 Err(MismatchedSizeError {})
             }
         }
-        SdoDataType::F32 => Ok(f32::from_le_bytes(bytes.try_into()?).to_string()),
-        SdoDataType::Utf8 => Ok(String::from_utf8_lossy(bytes).to_string()),
+        SdoDataType::F32 => {
+            if as_hex {
+                Ok(hex_int(u32::from_le_bytes(bytes.try_into()?), true))
+            } else {
+                let float = f32::from_le_bytes(bytes.try_into()?);
+                Ok(format!("{float}"))
+            }
+        }
+        SdoDataType::Utf8 => {
+            if as_hex {
+                let hex_bytes = bytes
+                    .iter()
+                    .map(|b| format!("{b:#02X}"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+
+                Ok(format!("[{hex_bytes}]"))
+            } else {
+                Ok(String::from_utf8_lossy(bytes).to_string())
+            }
+        }
     }
 }
 
@@ -276,7 +306,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                     .await
                 {
                     println!(
-                        "Error storing object at index {:04X} sub {}: {e}",
+                        "Error storing object at index {:#04X} sub {}: {e}",
                         store.index, store.sub
                     );
                     continue;
@@ -296,7 +326,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                 println!("Found {} unconfigured nodes", ids.len());
                 for id in ids {
                     println!(
-                        "0x{:x} 0x{:x} 0x{:x} 0x{:x}",
+                        "{:#X} {:#X} {:#X} {:#X}",
                         id.vendor_id, id.product_code, id.revision, id.serial
                     );
                 }
@@ -332,7 +362,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                 if let Some(ident) = identity {
                     match manager.lss_activate(ident.into()).await {
                         Ok(_) => println!(
-                            "Activated device 0x{:x} 0x{:x} 0x{:x} 0x{:x}",
+                            "Activated device {:#X} {:#X} {:#X} {:#X}",
                             ident.vendor_id, ident.product_code, ident.revision, ident.serial
                         ),
                         Err(e) => {
@@ -366,23 +396,40 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                 }
             };
             let mut client = manager.sdo_client(node_id.raw());
+
+            let print_byte_array = |bytes: &[u8], as_hex: bool| {
+                if as_hex {
+                    let hex_bytes = bytes
+                        .iter()
+                        .map(|b| format!("{b:#02X}"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+
+                    println!("Read bytes: [{hex_bytes}]");
+                } else {
+                    println!("Read bytes: {:?}", &bytes);
+                }
+            };
+
             match client.upload(args.index, args.sub).await {
                 Ok(bytes) => match args.data_type {
-                    Some(data_type) => match convert_read_bytes_to_string(data_type, &bytes) {
-                        Ok(str) => {
-                            println!("Value: {str}");
+                    Some(data_type) => {
+                        match convert_read_bytes_to_string(data_type, args.hex, &bytes) {
+                            Ok(str) => {
+                                println!("Value: {str}");
+                            }
+                            Err(_) => {
+                                println!(
+                                    "Read invalid data size {} for type {:?}",
+                                    bytes.len(),
+                                    data_type
+                                );
+                                print_byte_array(&bytes, args.hex);
+                            }
                         }
-                        Err(_) => {
-                            println!(
-                                "Read invalid data size {} for type {:?}",
-                                bytes.len(),
-                                data_type
-                            );
-                            println!("Bytes: {:?}", &bytes);
-                        }
-                    },
+                    }
                     None => {
-                        println!("Read bytes: {:?}", &bytes);
+                        print_byte_array(&bytes, args.hex);
                     }
                 },
                 Err(e) => {
@@ -451,7 +498,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                             println!("  mapping: ");
                             for m in &pdo.mappings {
                                 println!(
-                                    "    - index=0x{:x}, sub={}, size={}",
+                                    "    - index={:#X}, sub={}, size={}",
                                     m.index, m.sub, m.size
                                 );
                             }
@@ -467,7 +514,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                             println!("  mapping: ");
                             for m in &pdo.mappings {
                                 println!(
-                                    "    - index=0x{:x}, sub={}, size={}",
+                                    "    - index={:#X}, sub={}, size={}",
                                     m.index, m.sub, m.size
                                 );
                             }

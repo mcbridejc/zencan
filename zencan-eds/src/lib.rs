@@ -213,7 +213,7 @@ impl Object {
                 if subs.len() != sub_number as usize {
                     return EdsFormatSnafu {
                         message: format!(
-                            "Invalid number of subojects in '[{:X}]': expected {}, found {}",
+                            "Invalid number of subojects in '[{:#X}]': expected {}, found {}",
                             object_number,
                             sub_number,
                             subs.len()
@@ -225,7 +225,7 @@ impl Object {
                 let (first_subindex, first_subobj) = subs.first_key_value().ok_or(
                     EdsFormatSnafu {
                         message: format!(
-                            "Unable to extract first subobject of '[{:X}]'",
+                            "Unable to extract first subobject of '[{:#X}]'",
                             object_number
                         ),
                     }
@@ -234,7 +234,7 @@ impl Object {
                 if *first_subindex != 0 {
                     return EdsFormatSnafu {
                         message: format!(
-                            "Invalid subindex for first subobject of '[{:X}]': expected 0, found {}",
+                            "Invalid subindex for first subobject of '[{:#X}]': expected 0, found {}",
                             object_number, first_subindex
                         ),
                     }
@@ -246,7 +246,7 @@ impl Object {
                     .ok_or(
                         EdsFormatSnafu {
                             message: format!(
-                                "Missing required field 'DefaultValue' for first subobject of '[{:X}]'",
+                                "Missing required field 'DefaultValue' for first subobject of '[{:#X}]'",
                                 object_number
                             ),
                         }
@@ -255,7 +255,7 @@ impl Object {
                     .parse_hex()
                     .context(ParseIntSnafu {
                         message: format!(
-                            "Invalid default value for subobject {} of '[{:X}]'",
+                            "Invalid default value for subobject {} of '[{:#X}]'",
                             first_subindex, object_number
                         ),
                     })? as u8;
@@ -263,7 +263,7 @@ impl Object {
                 let (last_subindex, _) = subs.last_key_value().ok_or(
                     EdsFormatSnafu {
                         message: format!(
-                            "Unable to extract last subobject of '[{:X}]'",
+                            "Unable to extract last subobject of '[{:#X}]'",
                             object_number
                         ),
                     }
@@ -272,7 +272,7 @@ impl Object {
                 if *last_subindex != highest_subindex {
                     return EdsFormatSnafu {
                         message: format!(
-                            "Invalid subindex for last subobject of '[{:X}]': expected highest subindex {}, found {}",
+                            "Invalid subindex for last subobject of '[{:#X}]': expected highest subindex {}, found {}",
                             object_number, highest_subindex, last_subindex
                         ),
                     }
