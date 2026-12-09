@@ -276,7 +276,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                     .await
                 {
                     println!(
-                        "Error storing object at index {:04X} sub {}: {e}",
+                        "Error storing object at index {:#04X} sub {}: {e}",
                         store.index, store.sub
                     );
                     continue;
@@ -296,7 +296,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                 println!("Found {} unconfigured nodes", ids.len());
                 for id in ids {
                     println!(
-                        "0x{:x} 0x{:x} 0x{:x} 0x{:x}",
+                        "{:#X} {:#X} {:#X} {:#X}",
                         id.vendor_id, id.product_code, id.revision, id.serial
                     );
                 }
@@ -332,7 +332,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                 if let Some(ident) = identity {
                     match manager.lss_activate(ident.into()).await {
                         Ok(_) => println!(
-                            "Activated device 0x{:x} 0x{:x} 0x{:x} 0x{:x}",
+                            "Activated device {:#X} {:#X} {:#X} {:#X}",
                             ident.vendor_id, ident.product_code, ident.revision, ident.serial
                         ),
                         Err(e) => {
@@ -451,7 +451,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                             println!("  mapping: ");
                             for m in &pdo.mappings {
                                 println!(
-                                    "    - index=0x{:x}, sub={}, size={}",
+                                    "    - index={:#X}, sub={}, size={}",
                                     m.index, m.sub, m.size
                                 );
                             }
@@ -467,7 +467,7 @@ async fn run_command<S: AsyncCanSender + Sync + Send>(cmd: Commands, manager: &m
                             println!("  mapping: ");
                             for m in &pdo.mappings {
                                 println!(
-                                    "    - index=0x{:x}, sub={}, size={}",
+                                    "    - index={:#X}, sub={}, size={}",
                                     m.index, m.sub, m.size
                                 );
                             }

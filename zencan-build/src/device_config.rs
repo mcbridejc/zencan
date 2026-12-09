@@ -194,13 +194,13 @@ pub enum LoadError {
         source: toml::de::Error,
     },
     /// Multiple objects defined with same index
-    #[snafu(display("Multiple definitions for object with index 0x{id:x}"))]
+    #[snafu(display("Multiple definitions for object with index 0x{id:X}"))]
     DuplicateObjectIds {
         /// index which was defined multiple times
         id: u16,
     },
     /// Duplicate sub objects defined on a record
-    #[snafu(display("Multiple definitions of sub index {sub} on object 0x{index:x}"))]
+    #[snafu(display("Multiple definitions of sub index {sub} on object 0x{index:X}"))]
     DuplicateSubObjects {
         /// Index of the record object containing duplicate subs
         index: u16,

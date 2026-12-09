@@ -522,7 +522,7 @@ fn elaborate_generated_object(def: &ObjectDefinition) -> ObjectBuildSpec {
                         .get(i)
                         .unwrap_or_else(|| {
                             panic!(
-                                "Not enough default value for array in object 0x{:x}",
+                                "Not enough default value for array in object {:#X}",
                                 def.index
                             )
                         })
