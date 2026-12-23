@@ -107,8 +107,11 @@ impl ObjectAccess for StorageCommandObject {
                     Err(AbortCode::DataTypeMismatch)
                 } else {
                     let value = u32::from_le_bytes(data[0..4].try_into().unwrap());
-                    // Magic value ('save') triggering a save
-                    if value == SAVE_CMD {
+
+                    // The correct 'magic' value must be written to trigger a save. Due to an error
+                    // in older (<=0.0.6) versions of zencan the command is accepted with reversed
+                    // byte ordering as well to maintain backwards compatibility.
+                    if value == SAVE_CMD || value == SAVE_CMD.swap_bytes() {
                         if self.storage_context.store_supported.load(Ordering::Relaxed) {
                             self.storage_context
                                 .store_flag
