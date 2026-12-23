@@ -270,12 +270,12 @@ async fn test_array_access() {
     test_with_background_process(&mut [&mut node], &mut bus, test_task).await;
 }
 
-#[tokio::test]
-#[serial]
-async fn test_store_and_restore_objects() {
+/// Utility for testing storing object values with different save commands
+///
+/// save_cmd: The save command to use
+async fn test_store_and_restore_objects_helper(save_cmd: u32) {
     use object_dict1::*;
     const NODE_ID: u8 = 1;
-    const SAVE_CMD: u32 = 0x65766173;
 
     let serialized_data = Arc::new(RwLock::new(Vec::new()));
     let cloned_data = serialized_data.clone();
@@ -323,7 +323,7 @@ async fn test_store_and_restore_objects() {
         client.write_u32(0x2000, 1, 900).await.unwrap();
 
         // Trigger a save
-        client.write_u32(0x1010, 1, SAVE_CMD).await.unwrap();
+        client.write_u32(0x1010, 1, save_cmd).await.unwrap();
 
         ctx.wait_for_process(1).await;
 
@@ -354,6 +354,17 @@ async fn test_store_and_restore_objects() {
     };
 
     test_with_background_process(&mut [&mut node], &mut bus, test_task).await;
+}
+
+#[serial]
+#[tokio::test]
+async fn test_store_and_restore_objects() {
+    // zencan v0.0.6 used reversed save command bytes from CANOpen spec. For backwards
+    // compatibility, both versions of the command are supported
+    const OLD_SAVE_CMD: u32 = 0x73617665;
+    const SAVE_CMD: u32 = 0x65766173;
+    test_store_and_restore_objects_helper(SAVE_CMD).await;
+    test_store_and_restore_objects_helper(OLD_SAVE_CMD).await;
 }
 
 #[serial]
