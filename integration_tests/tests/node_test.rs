@@ -275,7 +275,7 @@ async fn test_array_access() {
 async fn test_store_and_restore_objects() {
     use object_dict1::*;
     const NODE_ID: u8 = 1;
-    const SAVE_CMD: u32 = 0x73617665;
+    const SAVE_CMD: u32 = 0x65766173;
 
     let serialized_data = Arc::new(RwLock::new(Vec::new()));
     let cloned_data = serialized_data.clone();
