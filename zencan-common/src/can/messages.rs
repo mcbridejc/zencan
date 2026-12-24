@@ -14,8 +14,8 @@ pub enum CanId {
 impl core::fmt::Display for CanId {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            CanId::Extended(id) => write!(f, "Extended(0x{id:x})"),
-            CanId::Std(id) => write!(f, "Std(0x{id:x})"),
+            CanId::Extended(id) => write!(f, "Extended({id:#X})"),
+            CanId::Std(id) => write!(f, "Std({id:#X})"),
         }
     }
 }

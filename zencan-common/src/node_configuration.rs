@@ -195,7 +195,7 @@ impl TryFrom<PdoConfigSerializer> for PdoConfig {
             if value.cob_id > 0x7ff {
                 return Err(PdoConfigParseError {
                     message: format!(
-                        "COB ID 0x{:x} is out of range for standard ID. Set `extended` to true.",
+                        "COB ID {:#X} is out of range for standard ID. Set `extended` to true.",
                         value.cob_id
                     ),
                 });

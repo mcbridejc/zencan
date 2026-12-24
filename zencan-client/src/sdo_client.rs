@@ -31,7 +31,7 @@ impl std::fmt::Display for RawAbortCode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RawAbortCode::Valid(abort_code) => write!(f, "{abort_code:?}"),
-            RawAbortCode::Unknown(code) => write!(f, "{code:X}"),
+            RawAbortCode::Unknown(code) => write!(f, "{code:#X}"),
         }
     }
 }
@@ -61,7 +61,7 @@ pub enum SdoClientError {
         response: SdoResponse,
     },
     /// Received a ServerAbort response from the node
-    #[snafu(display("Received abort accessing object 0x{index:X}sub{sub}: {abort_code}"))]
+    #[snafu(display("Received abort accessing object {index:#X}sub{sub}: {abort_code}"))]
     ServerAbort {
         /// Index of the SDO access which was aborted
         index: u16,
@@ -73,7 +73,7 @@ pub enum SdoClientError {
     /// Received a response with the wrong toggle bit
     ToggleNotAlternated,
     /// Received a response with a different index/sub value than was requested
-    #[snafu(display("Received object 0x{:x}sub{} after requesting 0x{:x}sub{}",
+    #[snafu(display("Received object {:#X}sub{} after requesting {:#X}sub{}",
         received.0, received.1, expected.0, expected.1))]
     MismatchedObjectIndex {
         /// The object ID which was expected to be echoed back

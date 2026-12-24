@@ -8,7 +8,7 @@ use zencan_common::object_model::ObjectSpec;
 #[snafu(visibility(pub(crate)))]
 #[allow(missing_docs)]
 pub enum CompileError {
-    #[snafu(display("Found duplicate object for index 0x{:x}: ({}/{})", object1.index, object1.parameter_name, object2.parameter_name))]
+    #[snafu(display("Found duplicate object for index {:#X}: ({}/{})", object1.index, object1.parameter_name, object2.parameter_name))]
     DuplicateObjectIndex {
         object1: Box<ObjectSpec>,
         object2: Box<ObjectSpec>,

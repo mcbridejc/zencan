@@ -47,6 +47,10 @@ pub struct ReadArgs {
     pub sub: u8,
     /// How to interpret the response (optional)
     pub data_type: Option<SdoDataType>,
+    /// Whether to print the response as hex
+    // TODO octal option as well?
+    #[arg(long)]
+    pub hex: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, ValueEnum)]
